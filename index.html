@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base Forte, dezembro 2026: aprovação do cronograma</title>
+<style>
+@font-face{font-family:"Anton";src:url(fonts/anton-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;src:url(fonts/barlow-condensed-latin-800-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Montserrat";font-weight:600;src:url(fonts/montserrat-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Montserrat";font-weight:700;src:url(fonts/montserrat-latin-700-normal.woff2) format("woff2");font-display:swap}
+/* Layout: summary band, month grid Sunday to Saturday, detail drawer with approve/adjust on click, then pending answers and a send block. On phones the grid becomes a day-by-day agenda. */
+:root{
+  color-scheme:dark;
+  --bg:#080a12;
+  --panel:#10131e;
+  --panel2:#161a28;
+  --line:#242a3d;
+  --text:#f3f5fb;
+  --mute:#9aa3bc;
+  --orange:#ff6a1f;
+  --blue:#4f78ff;
+  --gold:#f0c24b;
+  --green:#3fd08f;
+  --display:"Anton","Impact","Arial Narrow",sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Montserrat","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:var(--body);font-weight:600;font-size:14px;line-height:1.45}
+body{min-height:100%;background:
+  radial-gradient(900px 420px at 0% 0%,rgba(255,106,31,.22),transparent 70%),
+  radial-gradient(900px 380px at 100% 0%,rgba(79,120,255,.22),transparent 70%),
+  var(--bg)}
+a{color:var(--orange)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 64px}
+header h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,8vw,84px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+header h1 span{color:var(--orange)}
+header p{margin-top:10px;color:var(--mute);max-width:66ch}
+.brand{font-family:var(--cond);font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-size:14px;margin-bottom:8px}
+.how{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}
+.how span{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px}
+.how b{font-family:var(--display);font-weight:400;color:var(--orange);font-size:16px;line-height:1}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0 18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-family:var(--display);font-weight:400;font-size:34px;line-height:1;letter-spacing:.01em}
+.tile small{display:block;margin-top:6px;color:var(--mute);font-size:12px}
+.tile.ev{border-color:rgba(255,106,31,.6);background:linear-gradient(160deg,rgba(255,106,31,.16),var(--panel) 70%)}
+.tile.ev b{color:var(--orange)}
+.tile.pg{border-color:rgba(63,208,143,.5)}
+.tile.pg b{color:var(--green)}
+.prog{height:8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--green);transition:width .25s}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.tools .lbl{color:var(--mute);font-size:12px;margin-right:4px}
+.f{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;font-size:13px}
+.f i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.f[aria-pressed="true"]{background:var(--panel2);border-color:#46506f}
+.f:hover{border-color:#46506f}
+.legend2{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12px}
+.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.ring{width:12px;height:12px;border-radius:4px;border:2px solid var(--orange);display:inline-block}
+.sq{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+.cal{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.dow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--panel2);border-bottom:1px solid var(--line)}
+.dow div{padding:9px 10px;font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.day{min-height:158px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.day:nth-child(7n){border-right:0}
+.day.out{background:rgba(255,255,255,.015)}
+.day.out .n{opacity:.3}
+.day .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.n{font-family:var(--display);font-weight:400;font-size:20px;line-height:1;letter-spacing:.02em}
+.wd{display:none;font-family:var(--cond);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-size:14px}
+.tag{font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);text-align:right}
+.day.event{box-shadow:inset 0 0 0 2px var(--orange);background:linear-gradient(180deg,rgba(255,106,31,.14),transparent 60%)}
+.day.event .tag{color:var(--orange)}
+.day.today .n{background:var(--gold);color:#111;border-radius:6px;padding:2px 6px}
+.chip{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;border:1px solid var(--line);border-left:4px solid var(--c);background:var(--panel2);border-radius:8px;padding:6px 8px;cursor:pointer;position:relative;min-width:0}
+.chip:hover{border-color:var(--c);background:#1b2032}
+.chip .k{font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--c);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.chip .stt{font-size:11px;letter-spacing:.06em}
+.chip .stt.ok{color:var(--green)}
+.chip .stt.adj{color:var(--gold)}
+.chip.is-ok{border-color:rgba(63,208,143,.55);border-left-color:var(--c)}
+.chip.is-adj{border-color:rgba(240,194,75,.6);border-left-color:var(--c)}
+.chip .t{font-size:12.5px;line-height:1.3;overflow-wrap:anywhere}
+.chip .h{font-size:11px;color:var(--mute)}
+.chip.dim{opacity:.22}
+.notice{margin-top:18px;color:var(--mute);font-size:13px;max-width:78ch}
+
+.veil{position:fixed;inset:0;background:rgba(3,4,8,.62);display:none;z-index:20}
+.veil.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(500px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:21;transform:translateX(102%);transition:transform .22s ease;overflow-y:auto;padding:22px 22px 0}
+.drawer.on{transform:none}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}.prog i{transition:none}}
+.drawer .x{position:sticky;top:0;float:right;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:6px 12px;cursor:pointer;z-index:2}
+.drawer .date{font-family:var(--cond);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-size:14px}
+.drawer h2{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.05;margin:6px 0 12px;text-transform:uppercase;text-wrap:balance}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.b{border-radius:999px;padding:4px 12px;font-size:12px;border:1px solid var(--line);background:var(--panel2)}
+.b.fmt{border-color:var(--c);color:var(--c)}
+.b.rdy{border-color:var(--green);color:var(--green)}
+.art{margin:0 0 6px}
+.art img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
+.art figcaption{color:var(--mute);font-size:12px;margin-top:6px}
+.sec{margin-top:18px}
+.sec h3{font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:6px}
+.sec p,.sec li{color:#d9deee;max-width:62ch}
+.sec ul{padding-left:18px;display:grid;gap:3px}
+.capbox{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;color:#e6e9f5;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.ph{background:rgba(255,106,31,.2);color:#ffb88f;border-radius:4px;padding:0 3px}
+.hash{color:#8fa8ff}
+.hint{color:var(--mute);font-size:12px;margin-top:8px}
+.decide{position:sticky;bottom:0;margin:24px -22px 0;padding:12px 22px max(12px,env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+.decide .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:10px 16px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--text);text-align:center}
+.btn:hover{border-color:#46506f}
+.btn.ok[aria-pressed="true"]{background:rgba(63,208,143,.18);border-color:var(--green);color:var(--green)}
+.btn.adj[aria-pressed="true"]{background:rgba(240,194,75,.16);border-color:var(--gold);color:var(--gold)}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#140a04}
+.btn.pri:hover{background:#ff7d3c}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-weight:600}
+.field::placeholder{color:#6f7893}
+#cm{min-height:96px;resize:vertical}
+[hidden]{display:none!important}
+.nav{display:flex;justify-content:space-between;margin-top:4px}
+.nav button{background:none;border:0;color:var(--mute);cursor:pointer;padding:6px 2px;font-size:13px}
+.nav button:hover{color:var(--text)}
+.nav button[disabled]{opacity:.35;cursor:default}
+
+.block{margin-top:40px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.block h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1;text-transform:uppercase}
+.block h2 span{color:var(--orange)}
+.block>p{color:var(--mute);margin-top:8px;max-width:66ch}
+.pl{list-style:none;margin-top:18px;display:grid;gap:14px;counter-reset:p}
+.pl li{display:grid;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.pl li:last-child{border-bottom:0;padding-bottom:0}
+.pl label{display:flex;flex-direction:column;gap:2px}
+.pl .q{color:var(--text);font-weight:700}
+.pl .due{color:var(--gold);font-size:12px}
+.pl .got .due{color:var(--green)}
+.cnt{margin-top:14px;color:var(--mute);font-size:13px}
+.sendrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sendrow .btn{flex:1 1 220px}
+#sum{margin-top:16px;min-height:200px;resize:vertical;font-size:14px;line-height:1.5;font-weight:600}
+#msg{min-height:20px;margin-top:8px;color:var(--green);font-size:13px}
+
+@media (max-width:860px){
+  .dow{display:none}
+  .grid{display:block}
+  .day{min-height:0;border-right:0;padding:12px 14px;gap:8px}
+  .day.out,.day.empty{display:none}
+  .day.empty.event{display:flex}
+  .wd{display:inline}
+  .day .top{justify-content:flex-start;gap:10px}
+  .day .tag{margin-left:auto}
+  .legend2{margin-left:0}
+  .block{padding:18px 16px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Cross Base Forte · Instagram</div>
+    <h1>Calendário de <span>dezembro</span> 2026</h1>
+    <p>São 19 posts de 3 a 29/12, com a legenda pronta de cada um. Toque em um post, leia e marque se está aprovado ou se precisa de ajuste. No fim da página você responde o que falta e envia tudo para a Társilla.</p>
+    <div class="how"><span><b>1</b>Toque no post</span><span><b>2</b>Leia a legenda</span><span><b>3</b>Aprovar ou pedir ajuste</span><span><b>4</b>Envie o resumo</span></div>
+  </header>
+
+  <section class="summary" aria-label="Resumo">
+    <div class="tile pg"><b id="s-ok">0/19</b><small id="s-ok-t">aprovados</small><div class="prog" aria-hidden="true"><i id="s-bar"></i></div></div>
+    <div class="tile"><b id="s-total">19</b><small>posts planejados</small></div>
+    <div class="tile"><b id="s-fmt">7 · 8 · 4</b><small>Reels · carrosséis · artes únicas</small></div>
+    <div class="tile ev"><b>12/12</b><small>Sábado: WOD da Árvore de Natal</small></div>
+    <div class="tile ev"><b>19/12</b><small>Sábado: Murph com churrasco</small></div>
+  </section>
+
+  <div class="tools" role="group" aria-label="Filtrar por formato">
+    <span class="lbl">Mostrar</span>
+    <button class="f" data-f="todos" aria-pressed="true">Todos</button>
+    <button class="f" data-f="Reels" aria-pressed="false"><i style="background:var(--orange)"></i>Reels</button>
+    <button class="f" data-f="Carrossel" aria-pressed="false"><i style="background:var(--blue)"></i>Carrossel</button>
+    <button class="f" data-f="Arte única" aria-pressed="false"><i style="background:var(--gold)"></i>Arte única</button>
+    <div class="legend2"><span><i class="ring"></i>Dia de evento</span><span><i class="sq" style="background:var(--green)"></i>Aprovado</span><span><i class="sq" style="background:var(--gold)"></i>Pedido de ajuste</span></div>
+  </div>
+
+  <div class="cal">
+    <div class="dow"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <p class="notice">Em 12/12 e 19/12 não há post de feed, para a cobertura dos eventos ficar nos Stories e entrar no recap. Os horários de postagem são sugestões e podem ser ajustados.</p>
+
+  <section class="block" id="pend" aria-labelledby="pend-h">
+    <h2 id="pend-h">O que eu preciso <span>de você</span></h2>
+    <p>Responda o que já souber. O que ficar em branco eu cobro mais perto do prazo. Cada resposta entra no resumo que você envia no fim da página.</p>
+    <ol class="pl" id="pl"></ol>
+    <p class="cnt" id="pcnt"></p>
+  </section>
+
+  <section class="block" id="send" aria-labelledby="send-h">
+    <h2 id="send-h">Enviar para a <span>Társilla</span></h2>
+    <p>O resumo abaixo mostra o que você aprovou, os ajustes pedidos e as respostas. Ele se atualiza sozinho. Toque em WhatsApp, escolha a conversa e envie.</p>
+    <textarea class="field" id="sum" readonly aria-label="Resumo das suas respostas"></textarea>
+    <div class="sendrow">
+      <a class="btn pri" id="wa" href="https://wa.me/" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+      <button class="btn" id="copy" type="button">Copiar resumo</button>
+    </div>
+    <div id="msg" role="status" aria-live="polite"></div>
+  </section>
+</div>
+
+<div class="veil" id="veil"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Detalhes do post"></aside>
+
+<script>
+var DATA={"posts": [{"d": 3, "f": "Reels", "t": "Agradecimento do Cézar", "h": "18h", "cap": "O Cézar tem um recado pra você. [RESUMIR EM UMA FRASE O QUE ELE AGRADECE].\n\nAssiste até o final e deixa nos comentários um recado pra ele também.\n\n#crossbaseforte #gratidao #treinofuncional #itaipuacu #marica", "how": "Vídeo do Cézar agradecendo, editado pela Társilla com cortes, legenda na tela e o logo no final. De 45 a 60 segundos.", "need": ["Vídeo bruto do agradecimento", "Uma frase do que você agradece, para fechar a legenda"]}, {"d": 4, "f": "Reels", "t": "Trend: o que a IA nunca iria mudar, comunidade", "h": "18h", "cap": "Tem coisa que a IA nunca iria mudar, e a comunidade do Base Forte é uma delas. A torcida na última repetição, o abraço no fim do treino e o \"vai que você consegue\" dito por quem está do seu lado.\n\nMarca quem faz parte dessa comunidade com você.\n\n#crossbaseforte #comunidade #treinofuncional #itaipuacu #marica", "how": "Reels de 15 a 20 segundos com momentos de comunidade do box: torcida na última repetição, abraço, high five, foto da turma. Texto na tela: \"Isso a IA NUNCA iria mudar: COMUNIDADE.\"", "need": ["Clipes de abraços, torcida e fotos da turma, com autorização dos alunos"]}, {"d": 6, "f": "Carrossel", "t": "Skill da Semana, 7 a 13/12", "h": "12h", "cap": "Semana do WOD da Árvore de Natal no Base Forte, de 7 a 13/12. O skill traz [MOVIMENTO 1] e [MOVIMENTO 2], pra você chegar com o gás de quem ainda não abriu o panetone. O resto está no carrossel, é só arrastar pro lado.\n\nE já guarda a data: dia 19/12 tem Murph com churrasco.\n\nPra não se perder nos horários:\nCross de segunda a sexta, das 6h às 21h.\nHíbrido na terça, quinta e sexta às 7h, sexta às 18h.\nCrossKids na segunda e quarta às 18h.\nGinástica na terça e quinta às 18h.\nSábado e domingo: [CONFIRMAR ATIVIDADES E HORÁRIOS].\n\nMarca quem vai treinar com você!\n\n#crossbaseforte #skilldasemana #treinofuncional #itaipuacu #marica", "how": "Carrossel no modelo do Skill da Semana, com os movimentos da semana e os horários das aulas.", "need": ["Movimentos do Skill de 7 a 13/12", "Atividades e horários de sábado e domingo"]}, {"d": 7, "f": "Reels", "t": "Teaser do WOD da Árvore de Natal", "h": "18h", "cap": "Tem uma árvore de Natal chegando no Base Forte, e ela vem com WOD. Sábado, 12/12, às [HORÁRIO].\n\nAinda não vamos contar como funciona, mas já adianto que o Papai Noel não ajuda com as repetições.\n\nMarca quem você quer ver suando em clima de Natal e fica de olho nos Stories, que as dicas começam hoje.\n\n#crossbaseforte #natalnobox #treinofuncional #itaipuacu #marica", "how": "Reels de 10 a 15 segundos com a árvore montada no box e uma barra passando na frente. Não conta o formato ainda, só gera curiosidade. A arte \"Em breve\" ao lado vai nos Stories do dia.", "need": ["Horário do WOD da Árvore de Natal"], "img": "img/arvore.jpg", "imgalt": "Arte Árvore de Natal, em breve, com uma árvore de luzes sobre uma barra e a frase WOD especial", "imgcap": "Arte \"Em breve\" para os Stories"}, {"d": 8, "f": "Arte única", "t": "Guarda a data: Murph com churrasco, 19/12", "h": "12h", "ready": true, "cap": "Guarda a data: dia 19/12 tem Murph no Base Forte, e com churrasco.\n\nO treino é uma milha de corrida, 100 pull-ups, 200 flexões, 300 agachamentos e outra milha pra fechar. Treino pesado, churrasco no mesmo dia, e a motivação a gente já sabe qual é.\n\nMurph às [HORÁRIO DO MURPH] e churrasco às [HORÁRIO DO CHURRASCO]. Valor e como confirmar presença em [PREENCHER]. Os detalhes completos saem nos próximos dias.\n\nMarca quem você quer ver no Murph e chama a turma pro churrasco.\n\n#crossbaseforte #murph #treinofuncional #itaipuacu #marica", "how": "Arte pronta (ao lado), com a data, a sequência do Murph e \"Murph + churrasco\". Sem horário por enquanto. Se o horário sair até lá, a arte é refeita com ele.", "need": ["Horário do Murph e do churrasco", "Valor e como confirmar presença"], "img": "img/murph.jpg", "imgalt": "Arte Murph 26, sábado 19/12, com fotos de corrida, pull-up e agachamento e a frase Murph + churrasco", "imgcap": "Arte pronta"}, {"d": 9, "f": "Carrossel", "t": "Retrospectiva 2026, parte 1 (janeiro a junho)", "h": "18h", "cap": "2026 no Base Forte, parte 1. De janeiro a junho teve [DESTAQUE 1], [DESTAQUE 2] e muita gente descobrindo que consegue mais do que achava.\n\nPassa pro lado e vê se você se acha nas fotos. Qual foi o seu momento favorito do ano até aqui? Conta nos comentários.\n\n#crossbaseforte #retrospectiva2026 #treinofuncional #itaipuacu #marica", "how": "Carrossel de 8 a 10 fotos reais do box de janeiro a junho. Você escolhe os destaques. Só entram fotos com autorização dos alunos.", "need": ["Fotos de janeiro a junho, com autorização dos alunos", "Dois destaques do semestre"]}, {"d": 10, "f": "Carrossel", "t": "Como vai ser o WOD da Árvore de Natal", "h": "12h", "cap": "Agora pode contar. O WOD da Árvore de Natal é no sábado, 12/12, às [HORÁRIO], e o carrossel mostra como vai funcionar.\n\n[RESUMO DO FORMATO EM UMA FRASE]. Cada um no seu nível, todo mundo junto e com cara de Natal.\n\nConfirma presença com o coach e marca a turma que vai com você.\n\n#crossbaseforte #natalnobox #treinofuncional #itaipuacu #marica", "how": "Carrossel de 5 slides: capa com data e horário, como funciona, movimentos e escala, o que levar e como confirmar presença.", "need": ["Horário do WOD", "Formato, regras e movimentos", "O que levar e como confirmar presença"]}, {"d": 11, "f": "Reels", "t": "As piores desculpas para faltar em dezembro", "h": "18h", "cap": "As piores desculpas para faltar ao treino em dezembro, e o Base Forte já ouviu quase todas.\n\n\"Já é Natal, volto em janeiro.\" \"Estou na correria das compras.\" \"O panetone me venceu, deixa pra amanhã.\" No vídeo tem as piores, com nota de zero a dez pela criatividade.\n\nQual é a sua desculpa favorita? Conta nos comentários e marca quem usa a pior.\n\n#crossbaseforte #treinofuncional #humordebox #itaipuacu #marica", "how": "Reels de humor de 15 a 20 segundos. Cada desculpa vira um clipe curto de aluno ou coach com cara de quem não acredita, com nota de 0 a 10 na tela.", "need": ["3 ou 4 alunos para aparecer no vídeo"]}, {"d": 13, "f": "Carrossel", "t": "Skill da Semana, 14 a 20/12 (semana do Murph)", "h": "12h", "cap": "Semana do Murph no Base Forte, de 14 a 20/12, com o evento no sábado, 19/12, e churrasco. O skill traz [MOVIMENTO 1] e [MOVIMENTO 2], pra você chegar no dia do Murph com o ombro avisado. O resto está no carrossel, é só arrastar pro lado.\n\nPra não se perder nos horários:\nCross de segunda a sexta, das 6h às 21h.\nHíbrido na terça, quinta e sexta às 7h, sexta às 18h.\nCrossKids na segunda e quarta às 18h.\nGinástica na terça e quinta às 18h.\nSábado e domingo: [CONFIRMAR ATIVIDADES E HORÁRIOS].\n\nMarca quem vai treinar com você!\n\n#crossbaseforte #skilldasemana #treinofuncional #itaipuacu #marica", "how": "Carrossel do Skill da Semana, com a semana do Murph em destaque. Nos Stories do dia: enquete \"Quem vai fazer o Murph?\" e caixinha de dúvidas, que alimenta o vídeo de segunda.", "need": ["Movimentos do Skill de 14 a 20/12", "Atividades e horários de sábado e domingo"]}, {"d": 14, "f": "Reels", "t": "Cézar Responde: o que é o Murph e como sobreviver, com o convite para a festa", "h": "18h", "cap": "Cézar Responde: o que é o Murph e como sobreviver a ele? O coach explica o treino de uma milha de corrida, 100 pull-ups, 200 flexões, 300 agachamentos e outra milha, conta como dividir as repetições e dá a dica para chegar inteiro na segunda milha.\n\nE tem convite: dia 19/12 tem Murph no Base Forte, com churrasco no mesmo dia. Murph às [HORÁRIO DO MURPH], churrasco às [HORÁRIO DO CHURRASCO]. [VALOR E COMO CONFIRMAR].\n\nConfirma presença com o coach e marca quem vai fazer o Murph com você.\n\n#crossbaseforte #cezarresponde #murph #treinofuncional #itaipuacu", "how": "Você falando para a câmera, de 45 a 60 segundos: o que é o Murph, a homenagem ao tenente Michael Murphy, como sobreviver e o convite para a festa. A resposta é sua, e a legenda se ajusta ao que você disser.", "need": ["Gravar a resposta até 13/12", "Horário do Murph e do churrasco", "Valor e como confirmar presença", "Como o box escala o Murph (colete, versão metade)"]}, {"d": 15, "f": "Reels", "t": "Tipos de aluno na semana do Murph", "h": "18h", "cap": "Os tipos de aluno na semana do Murph, e você vai se reconhecer em pelo menos um. Tem o que treina para o Murph desde janeiro, o que lembrou agora que 100 pull-ups existem, o que só veio pelo churrasco e o que jura que vai escalar e chega querendo fazer completo.\n\nMarca o seu tipo nos comentários e chama quem se encaixa em cada um. O Murph é dia 19/12, e tem churrasco.\n\n#crossbaseforte #murph #humordebox #treinofuncional #itaipuacu", "how": "Reels de humor de 20 a 30 segundos em formato de esquete, com cinco tipos de aluno: o Preparado, o Desesperado, o do Churrasco, o Otimista e o Negociador.", "need": ["3 ou 4 alunos para os papéis"]}, {"d": 16, "f": "Carrossel", "t": "Retrospectiva 2026, parte 2 (julho a dezembro)", "h": "18h", "cap": "2026 no Base Forte, parte 2. De julho a dezembro teve [DESTAQUE 1], [DESTAQUE 2] e uma comunidade que cresceu a cada semana.\n\nPassa pro lado e vê se você se acha nas fotos. Qual foi o seu momento favorito do semestre? Conta nos comentários.\n\n#crossbaseforte #retrospectiva2026 #treinofuncional #itaipuacu #marica", "how": "Carrossel de 8 a 10 fotos de julho a dezembro. Sugestão de destaques para você escolher: Outubro Rosa, WOD Halloween, aniversário do Cézar, aulão beneficente e as últimas semanas do ano.", "need": ["Fotos de julho a dezembro, com autorização dos alunos", "Dois destaques do semestre"]}, {"d": 18, "f": "Arte única", "t": "Amanhã tem Murph", "h": "12h", "cap": "Amanhã é Murph no Base Forte, às [HORÁRIO DO MURPH], e tem churrasco no mesmo dia.\n\nHoje é dia de dormir bem, beber água e conversar com o ombro. Chega com o café da manhã resolvido, que corrida de uma milha de barriga vazia é teste que ninguém precisa fazer.\n\nAinda não confirmou presença? Fala com o coach hoje. E marca quem vai fazer com você.\n\n#crossbaseforte #murph #treinofuncional #itaipuacu #marica", "how": "Arte no mesmo estilo da \"guarda a data\": \"AMANHÃ TEM MURPH\", horário, local e a sequência do treino, com uma linha sobre o churrasco.", "need": ["Horário do Murph"]}, {"d": 20, "f": "Carrossel", "t": "Skill da Semana, 21 a 27/12 (semana de Natal)", "h": "12h", "cap": "Semana de Natal no Base Forte, de 21 a 27/12. O skill traz [MOVIMENTO 1] e [MOVIMENTO 2], que ajudam a abrir espaço pro panetone. O resto está no carrossel, é só arrastar pro lado.\n\nPra não se perder nos horários:\n[CONFIRMAR COM O CÉZAR: horários de Cross, Híbrido, CrossKids, Ginástica e fim de semana na semana de Natal]\n\nMarca quem vai treinar com você!\n\n#crossbaseforte #skilldasemana #treinofuncional #itaipuacu #marica", "how": "Carrossel do Skill da Semana de Natal, com os horários especiais de fim de ano.", "need": ["Horários de Natal e Ano Novo", "Movimentos do Skill de 21 a 27/12"]}, {"d": 21, "f": "Carrossel", "t": "Recap do Murph e do churrasco", "h": "12h", "cap": "Murph feito, e as escadas ainda parecem ter dobrado de tamanho.\n\nNas fotos você vê quem correu, puxou, empurrou e agachou até fechar a última milha, e também o clima do churrasco. O treino homenageia o tenente Michael Murphy, da Marinha dos EUA, e a turma do Base Forte fez bonito.\n\nQual parte do Murph foi a pior pra você? Marca quem estava do seu lado.\n\n#crossbaseforte #murph #treinofuncional #itaipuacu #marica", "how": "Carrossel de 6 a 8 fotos do Murph e do churrasco, com a homenagem ao tenente Michael Murphy e um slide \"Quem fez\" com os nomes de quem completou.", "need": ["Lista de quem concluiu o Murph", "Fotos do dia"]}, {"d": 22, "f": "Carrossel", "t": "Primeiro dia no box", "h": "18h", "cap": "Primeiro dia no box? Calma, o carrossel explica tudo: o que levar, como é a aula, quem vai te acompanhar e por que ninguém espera que você faça 100 pull-ups no primeiro dia.\n\nConhece alguém que está pensando em começar em janeiro? Marca essa pessoa e manda este post pra ela.\n\n#crossbaseforte #primeirodia #treinofuncional #itaipuacu #marica", "how": "Carrossel de 6 slides para quem está pensando em começar: o que levar, como é a aula, cada um no seu nível, quem vai receber e o convite para a aula experimental de janeiro.", "need": ["Estrutura da aula do primeiro dia (aquecimento, treino, alongamento)"]}, {"d": 23, "f": "Reels", "t": "Cézar Responde: treinar no Natal e no Ano Novo", "h": "18h", "cap": "Cézar Responde: dá pra manter o ritmo entre o Natal e o Ano Novo? O coach explica como não perder o treino com ceia, viagem e agenda cheia, e o que fazer quando sobram só 20 minutos.\n\nTem outra dúvida de fim de ano? Manda nos comentários, que a próxima resposta pode ser a sua.\n\n#crossbaseforte #cezarresponde #treinofuncional #itaipuacu #marica", "how": "Você respondendo, de 30 a 45 segundos: como manter o ritmo entre o Natal e o Ano Novo, inclusive quando só dá para treinar 20 minutos. A resposta é sua.", "need": ["Gravar a resposta até 22/12"]}, {"d": 28, "f": "Arte única", "t": "Convite para a aula experimental de janeiro", "h": "12h", "cap": "Todo ano alguém promete que começa a treinar em janeiro, e o Base Forte quer ajudar essa promessa a sair do papel. A aula experimental de janeiro é dia [DATA], às [HORÁRIO]. [VALOR OU GRATUITA] e [COMO RESERVAR A VAGA].\n\nChama aquele amigo que sempre diz \"segunda eu começo\" e marca ele nos comentários.\n\n#crossbaseforte #aulaexperimental #treinofuncional #itaipuacu #marica", "how": "Arte com \"AULA EXPERIMENTAL DE JANEIRO\", data, horário e como reservar a vaga. É feita quando a data sair.", "need": ["Data, horário, valor e como reservar a vaga"]}, {"d": 29, "f": "Arte única", "t": "Ranking de frequência de 2026", "h": "18h", "cap": "O ranking de frequência de 2026 do Base Forte chegou. Quem mais apareceu neste ano está na arte, com chuva, sol, calor de Itaipuaçu e até semana de panetone.\n\nParabéns pra quem não faltou, e pra quem faltou também, que janeiro está logo ali. Conta nos comentários quantas vezes você acha que veio e marca quem merece estar nesse ranking.\n\n#crossbaseforte #ranking2026 #treinofuncional #itaipuacu #marica", "how": "Arte com o top 5 de frequência de 2026: posição, nome, número de treinos e foto. Só entra quem autorizar aparecer com o nome.", "need": ["Lista de presença de 2026", "Autorização dos alunos para citar o nome"]}], "pend": [{"id": "agrad", "q": "Vídeo bruto do agradecimento e a frase do que você agradece", "due": 3, "txt": "Até 3/12, para o post de 3/12"}, {"id": "comun", "q": "Clipes de momentos de comunidade (abraços, torcida, fotos da turma), com autorização dos alunos", "due": 3, "txt": "Até 3/12, para o Reels de 4/12"}, {"id": "horarvore", "q": "Horário do WOD da Árvore de Natal, sábado 12/12", "due": 6, "txt": "Até 6/12, para os posts de 7 e 10/12"}, {"id": "skill", "q": "Movimentos do Skill da Semana (7 a 13, 14 a 20 e 21 a 27/12)", "due": 6, "txt": "Até 6/12, para os Skills de 6, 13 e 20/12"}, {"id": "fds", "q": "Atividades e horários de sábado e domingo nas próximas semanas", "due": 6, "txt": "Até 6/12, para os Skills"}, {"id": "fotos1", "q": "Fotos de janeiro a junho, com autorização dos alunos, e dois destaques do semestre", "due": 8, "txt": "Até 8/12, para a retrospectiva de 9/12"}, {"id": "formato", "q": "Formato, regras e o que levar para o WOD da Árvore de Natal", "due": 9, "txt": "Até 9/12, para o carrossel de 10/12"}, {"id": "humor", "q": "3 ou 4 alunos que topem aparecer nos Reels de humor (desculpas e tipos de aluno)", "due": 10, "txt": "Até 10/12, para os Reels de 11 e 15/12"}, {"id": "filma", "q": "Quem filma o WOD da Árvore (12/12) e o Murph com o churrasco (19/12)", "due": 11, "txt": "Até 11/12, para os Stories e o recap"}, {"id": "horamurph", "q": "Horário do Murph e do churrasco, valor, inscrição prévia e como confirmar presença", "due": 12, "txt": "Até 12/12, para o Reels de 14/12"}, {"id": "maisdia", "q": "O que mais tem no dia do Murph, além do churrasco", "due": 12, "txt": "Até 12/12, para o Reels de 14/12"}, {"id": "escala", "q": "Como o box escala o Murph (colete, versão metade)", "due": 12, "txt": "Até 12/12, para o Reels de 14/12"}, {"id": "grava1", "q": "Gravar a resposta do Cézar Responde sobre o Murph e o convite para a festa", "due": 13, "txt": "Até 13/12, para o Reels de 14/12"}, {"id": "fotos2", "q": "Fotos de julho a dezembro, com autorização dos alunos, e dois destaques do semestre", "due": 14, "txt": "Até 14/12, para a retrospectiva de 16/12"}, {"id": "natal", "q": "Horários de Natal e Ano Novo", "due": 18, "txt": "Até 18/12, para o Skill de 20/12"}, {"id": "aula1", "q": "Estrutura da aula do primeiro dia (aquecimento, treino, alongamento)", "due": 20, "txt": "Até 20/12, para o carrossel de 22/12"}, {"id": "grava2", "q": "Gravar a resposta sobre treinar no Natal e no Ano Novo", "due": 22, "txt": "Até 22/12, para o Reels de 23/12"}, {"id": "expjan", "q": "Data, horário, valor e como reservar a vaga na aula experimental de janeiro", "due": 24, "txt": "Até 24/12, para a arte de 28/12"}, {"id": "rank", "q": "Lista de presença de 2026 e autorização dos alunos para citar o nome no ranking", "due": 24, "txt": "Até 24/12, para a arte de 29/12"}]};
+var POSTS=DATA.posts,PEND=DATA.pend;
+var FMT={"Reels":"var(--orange)","Carrossel":"var(--blue)","Arte única":"var(--gold)"};
+var EVENTS={12:"WOD da Árvore",19:"Murph + churrasco",25:"Natal",31:"Réveillon"};
+var EVENT_DAYS={12:1,19:1};
+var WD=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+var WD3=["dom","seg","ter","qua","qui","sex","sáb"];
+var KEY="bf-dez26-aprovacao-v1";
+var store={
+  get:function(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}},
+  set:function(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+};
+var S=store.get()||{};S.posts=S.posts||{};S.pend=S.pend||{};
+function save(){store.set(S)}
+function st(p){return (S.posts[p.d]||{}).s||""}
+function cm(p){return (S.posts[p.d]||{}).c||""}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function fmtCap(t){return esc(t).replace(/\[([^\]]+)\]/g,'<mark class="ph">[$1]</mark>').replace(/(#[A-Za-z0-9]+)/g,'<span class="hash">$1</span>')}
+
+var grid=document.getElementById("grid");
+var now=new Date();var todayD=(now.getFullYear()===2026&&now.getMonth()===11)?now.getDate():-1;
+var byDay={};POSTS.forEach(function(p){byDay[p.d]=p});
+var cur=null,lastDay=null;
+
+function cell(date){
+  var inMonth=date.getMonth()===11,d=date.getDate();
+  var p=inMonth?byDay[d]:null;
+  var el=document.createElement("div");
+  el.className="day"+(inMonth?"":" out")+(p?"":" empty")+((inMonth&&EVENT_DAYS[d])?" event":"")+((inMonth&&d===todayD)?" today":"");
+  var tag=(inMonth&&EVENTS[d])?'<span class="tag">'+esc(EVENTS[d])+'</span>':"";
+  el.innerHTML='<div class="top"><span class="n">'+d+'</span><span class="wd">'+WD3[date.getDay()]+'</span>'+tag+'</div>';
+  if(p){
+    var s=st(p);
+    var b=document.createElement("button");
+    b.type="button";b.className="chip"+(s==="ok"?" is-ok":s==="adj"?" is-adj":"");
+    b.style.setProperty("--c",FMT[p.f]);b.dataset.f=p.f;b.dataset.d=p.d;
+    b.innerHTML='<span class="k"><span>'+esc(p.f)+'</span>'+(s?'<span class="stt '+s+'">'+(s==="ok"?"Aprovado":"Ajuste")+'</span>':"")+'</span><span class="t">'+esc(p.t)+'</span><span class="h">'+esc(p.h)+(p.ready?" · arte pronta":"")+'</span>';
+    b.addEventListener("click",function(){openPost(p)});
+    el.appendChild(b);
+  }
+  return el;
+}
+var filter="todos";
+function renderGrid(){
+  grid.innerHTML="";
+  for(var i=0;i<35;i++){grid.appendChild(cell(new Date(2026,10,29+i)))}
+  applyFilter();
+}
+function applyFilter(){
+  document.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("dim",filter!=="todos"&&c.dataset.f!==filter)});
+}
+
+function counts(){
+  var ok=0,adj=0;POSTS.forEach(function(p){var s=st(p);if(s==="ok")ok++;else if(s==="adj")adj++});
+  return {ok:ok,adj:adj,none:POSTS.length-ok-adj};
+}
+function renderTiles(){
+  var c=counts();
+  document.getElementById("s-ok").textContent=c.ok+"/"+POSTS.length;
+  document.getElementById("s-ok-t").textContent=c.adj?("aprovados · "+c.adj+(c.adj===1?" com ajuste":" com ajuste")):"aprovados";
+  document.getElementById("s-bar").style.width=Math.round(100*c.ok/POSTS.length)+"%";
+}
+
+/* Drawer */
+var drawer=document.getElementById("drawer"),veil=document.getElementById("veil");
+function idxOf(p){return POSTS.indexOf(p)}
+function openPost(p){
+  cur=p;lastDay=p.d;
+  var dt=new Date(2026,11,p.d);
+  var hasPh=/\[[^\]]+\]/.test(p.cap);
+  var need=p.need&&p.need.length?'<div class="sec"><h3>O que eu preciso de você</h3><ul>'+p.need.map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul></div>":"";
+  var img=p.img?'<figure class="art"><img src="'+esc(p.img)+'" alt="'+esc(p.imgalt||"")+'"><figcaption>'+esc(p.imgcap||"")+'</figcaption></figure>':"";
+  drawer.style.setProperty("--c",FMT[p.f]);
+  drawer.innerHTML='<button class="x" id="x" type="button">Fechar</button>'+
+   '<div class="date">'+WD[dt.getDay()]+', '+p.d+' de dezembro</div>'+
+   '<h2>'+esc(p.t)+'</h2>'+
+   '<div class="badges"><span class="b fmt">'+esc(p.f)+'</span><span class="b">Postar às '+esc(p.h)+'</span>'+(p.ready?'<span class="b rdy">Arte pronta</span>':"")+'</div>'+
+   img+
+   '<div class="sec"><h3>Legenda</h3><div class="capbox">'+fmtCap(p.cap)+'</div>'+(hasPh?'<p class="hint">Os trechos em laranja, entre colchetes, são o que falta preencher com a sua informação.</p>':"")+'</div>'+
+   '<div class="sec"><h3>Como vai ser</h3><p>'+esc(p.how)+'</p></div>'+
+   need+
+   '<div class="sec" id="cmbox" hidden></div>'+
+   '<div class="decide" id="decide"></div>';
+  renderDecide();
+  drawer.classList.add("on");veil.classList.add("on");drawer.setAttribute("aria-hidden","false");
+  drawer.scrollTop=0;
+  document.getElementById("x").addEventListener("click",closePost);
+  document.getElementById("x").focus();
+}
+function renderDecide(){
+  var p=cur,s=st(p),i=idxOf(p);
+  var box=document.getElementById("decide"),cb=document.getElementById("cmbox");
+  box.innerHTML='<div class="row"><button class="btn ok" id="bok" type="button" aria-pressed="'+(s==="ok")+'">Aprovar</button><button class="btn adj" id="badj" type="button" aria-pressed="'+(s==="adj")+'">Pedir ajuste</button></div>'+
+   '<div class="nav"><button type="button" id="prev"'+(i===0?" disabled":"")+'>← Post anterior</button><button type="button" id="next"'+(i===POSTS.length-1?" disabled":"")+'>Próximo post →</button></div>';
+  if(s==="adj"){
+    cb.hidden=false;
+    if(!document.getElementById("cm")){
+      cb.innerHTML='<h3>O que você quer mudar?</h3><textarea class="field" id="cm" placeholder="Escreva aqui o ajuste que você quer neste post" aria-label="Comentário do ajuste"></textarea>';
+      var ta=document.getElementById("cm");ta.value=cm(p);
+      ta.addEventListener("input",function(){S.posts[p.d]=S.posts[p.d]||{};S.posts[p.d].c=ta.value;save();renderSend()});
+    }
+  }else{cb.hidden=true;cb.innerHTML=""}
+  document.getElementById("bok").addEventListener("click",function(){setStatus(p,st(p)==="ok"?"":"ok")});
+  document.getElementById("badj").addEventListener("click",function(){setStatus(p,st(p)==="adj"?"":"adj",true)});
+  document.getElementById("prev").addEventListener("click",function(){if(i>0)openPost(POSTS[i-1])});
+  document.getElementById("next").addEventListener("click",function(){if(i<POSTS.length-1)openPost(POSTS[i+1])});
+}
+function setStatus(p,s,focusCm){
+  S.posts[p.d]=S.posts[p.d]||{};S.posts[p.d].s=s;save();
+  renderGrid();renderTiles();renderDecide();renderSend();
+  if(focusCm){var ta=document.getElementById("cm");if(ta){try{ta.scrollIntoView({block:"center"})}catch(e){}ta.focus()}}
+}
+function closePost(){
+  drawer.classList.remove("on");veil.classList.remove("on");drawer.setAttribute("aria-hidden","true");
+  var chip=lastDay!==null?document.querySelector('.chip[data-d="'+lastDay+'"]'):null;
+  if(chip&&chip.focus){chip.focus()}
+}
+veil.addEventListener("click",closePost);
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&drawer.classList.contains("on")){closePost()}});
+
+document.querySelectorAll(".f").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    filter=btn.dataset.f;
+    document.querySelectorAll(".f").forEach(function(o){o.setAttribute("aria-pressed",o===btn?"true":"false")});
+    applyFilter();
+  });
+});
+
+/* Pending answers */
+var pl=document.getElementById("pl");
+PEND.slice().sort(function(a,b){return a.due-b.due}).forEach(function(it){
+  var li=document.createElement("li");
+  li.innerHTML='<label for="p-'+it.id+'"><span class="q">'+esc(it.q)+'</span><span class="due">'+esc(it.txt)+'</span></label>'+
+   '<input class="field" type="text" id="p-'+it.id+'" placeholder="Sua resposta" autocomplete="off" value="'+esc(S.pend[it.id]||"")+'">';
+  var inp=li.querySelector("input");
+  function mark(){li.className=inp.value.trim()?"got":""}
+  mark();
+  inp.addEventListener("input",function(){S.pend[it.id]=inp.value;save();mark();renderSend()});
+  pl.appendChild(li);
+});
+
+/* Summary */
+function dd(p){return p.d+"/12"}
+function buildSummary(){
+  var ok=[],adj=[],none=[];
+  POSTS.forEach(function(p){var s=st(p);if(s==="ok")ok.push(p);else if(s==="adj")adj.push(p);else none.push(p)});
+  var L=["Cronograma de dezembro do Base Forte, minhas respostas:"];
+  if(ok.length){L.push("","APROVADOS ("+ok.length+")");ok.forEach(function(p){L.push("- "+dd(p)+" "+p.t)})}
+  if(adj.length){L.push("","PEDIDOS DE AJUSTE ("+adj.length+")");adj.forEach(function(p){L.push("- "+dd(p)+" "+p.t+": "+(cm(p).trim()||"sem comentário"))})}
+  if(none.length){L.push("","AINDA SEM RESPOSTA ("+none.length+")",none.map(dd).join(", "))}
+  var ans=PEND.filter(function(it){return (S.pend[it.id]||"").trim()});
+  if(ans.length){L.push("","RESPOSTAS ("+ans.length+" de "+PEND.length+")");ans.sort(function(a,b){return a.due-b.due}).forEach(function(it){L.push("- "+it.q+": "+S.pend[it.id].trim())})}
+  return L.join("\n");
+}
+function renderSend(){
+  var t=buildSummary();
+  document.getElementById("sum").value=t;
+  document.getElementById("wa").href="https://wa.me/?text="+encodeURIComponent(t);
+  var n=PEND.filter(function(it){return (S.pend[it.id]||"").trim()}).length;
+  document.getElementById("pcnt").textContent=n+" de "+PEND.length+" respondidas";
+}
+document.getElementById("copy").addEventListener("click",function(){
+  var ta=document.getElementById("sum"),msg=document.getElementById("msg");
+  function manual(){ta.focus();ta.select();msg.textContent="Selecionei o texto. Copie com o menu do celular ou Ctrl+C."}
+  try{
+    navigator.clipboard.writeText(ta.value).then(function(){msg.textContent="Resumo copiado. Cole na conversa com a Társilla."},manual).catch(manual);
+  }catch(e){manual()}
+});
+
+renderGrid();renderTiles();renderSend();
+</script>
+</body>
+</html>
